@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>จัดการค่าใช้จ่ายทริป - Trip Expense Manager</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 1.1em;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .section {
+            margin-bottom: 30px;
+            padding: 25px;
+            background: #f8f9fa;
+            border-radius: 15px;
+            border: 2px solid #e9ecef;
+        }
+
+        .section h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #495057;
+            font-weight: 600;
+        }
+
+        input[type="text"],
+        input[type="number"],
+        select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #dee2e6;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+
+        input[type="text"]:focus,
+        input[type="number"]:focus,
+        select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-block;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+        }
+
+        .btn-success:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(56, 239, 125, 0.4);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #eb3349 0%, #f45c43 100%);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(235, 51, 73, 0.4);
+        }
+
+        .member-tag {
+            display: inline-block;
+            background: #667eea;
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            margin: 5px;
+            font-size: 14px;
+        }
+
+        .expense-item {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            border-left: 4px solid #667eea;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        .expense-item h4 {
+            color: #667eea;
+            margin-bottom: 5px;
+        }
+
+        .expense-item p {
+            color: #6c757d;
+            margin: 3px 0;
+        }
+
+        .settlement-item {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            border-left: 4px solid #38ef7d;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .settlement-item .arrow {
+            font-size: 24px;
+            color: #667eea;
+            margin: 0 15px;
+        }
+
+        .settlement-amount {
+            background: #38ef7d;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 18px;
+        }
+
+        .member-balance {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        .member-balance.positive {
+            border-left: 4px solid #38ef7d;
+        }
+
+        .member-balance.negative {
+            border-left: 4px solid #eb3349;
+        }
+
+        .member-balance.neutral {
+            border-left: 4px solid #6c757d;
+        }
+
+        .balance-amount {
+            font-weight: bold;
+            font-size: 18px;
+        }
+
+        .balance-amount.positive {
+            color: #38ef7d;
+        }
+
+        .balance-amount.negative {
+            color: #eb3349;
+        }
+
+        .checkbox-group {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .checkbox-label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px;
+            background: white;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .checkbox-label:hover {
+            background: #e9ecef;
+        }
+
+        .checkbox-label input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .alert {
+            padding: 15px 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-weight: 500;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .total-summary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .total-summary h3 {
+            font-size: 2em;
+            margin-top: 10px;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                border-radius: 0;
+            }
+
+            .header h1 {
+                font-size: 1.5em;
+            }
+
+            .content {
+                padding: 15px;
+            }
+
+            .section {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🌴 จัดการค่าใช้จ่ายทริป</h1>
+            <p>แบ่งเงินกันง่ายๆ ไม่ต้องปวดหัว</p>
+        </div>
+
+        <div class="content">
+            <!-- Start Trip Section -->
+            <div id="startSection" class="section">
+                <h2>🚀 เริ่มทริปใหม่</h2>
+                <div class="form-group">
+                    <label>ชื่อสมาชิก (กด Enter เพื่อเพิ่ม):</label>
+                    <input type="text" id="memberInput" placeholder="ใส่ชื่อสมาชิก...">
+                </div>
+                <div id="membersList"></div>
+                <button class="btn btn-primary" onclick="startTrip()">เริ่มทริป</button>
+            </div>
+
+            <!-- Add Expense Section -->
+            <div id="expenseSection" class="section hidden">
+                <h2>💰 เพิ่มรายการค่าใช้จ่าย</h2>
+                <div class="form-group">
+                    <label>คนจ่ายเงิน:</label>
+                    <select id="payerSelect">
+                        <option value="">เลือกคนจ่าย...</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>จำนวนเงิน (บาท):</label>
+                    <input type="number" id="amountInput" placeholder="0.00" step="0.01" min="0">
+                </div>
+                <div class="form-group">
+                    <label>รายละเอียด:</label>
+                    <input type="text" id="descriptionInput" placeholder="เช่น อาหารเที่ยง, ค่าน้ำมัน...">
+                </div>
+                <div class="form-group">
+                    <label>แบ่งให้ใครบ้าง:</label>
+                    <div id="participantsCheckbox" class="checkbox-group"></div>
+                </div>
+                <button class="btn btn-success" onclick="addExpense()">เพิ่มรายการ</button>
+            </div>
+
+            <!-- Current Trip Summary -->
+            <div id="summarySection" class="section hidden">
+                <h2>📊 สรุปค่าใช้จ่ายปัจจุบัน</h2>
+                <div id="currentSummary"></div>
+                <button class="btn btn-danger" onclick="endTrip()">จบทริป และคำนวณเงิน</button>
+                <button class="btn btn-primary" onclick="resetTrip()" style="margin-left: 10px;">เริ่มทริปใหม่</button>
+            </div>
+
+            <!-- Final Settlement -->
+            <div id="settlementSection" class="section hidden">
+                <h2>✅ สรุปการชำระเงิน</h2>
+                <div id="finalSettlement"></div>
+                <button class="btn btn-primary" onclick="resetTrip()">เริ่มทริปใหม่</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:5001';
+        let members = [];
+        let currentTrip = null;
+
+        // Add member on Enter key
+        document.getElementById('memberInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                addMember();
+            }
+        });
+
+        function addMember() {
+            const input = document.getElementById('memberInput');
+            const name = input.value.trim();
+            
+            if (name && !members.includes(name)) {
+                members.push(name);
+                updateMembersList();
+                input.value = '';
+            }
+        }
+
+        function updateMembersList() {
+            const list = document.getElementById('membersList');
+            list.innerHTML = members.map(name => 
+                `<span class="member-tag">${name}</span>`
+            ).join('');
+        }
+
+        async function startTrip() {
+            if (members.length < 2) {
+                alert('กรุณาเพิ่มสมาชิกอย่างน้อย 2 คน');
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_URL}/trip/start`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ members })
+                });
+
+                const data = await response.json();
+                
+                if (data.success) {
+                    currentTrip = data.trip;
+                    document.getElementById('startSection').classList.add('hidden');
+                    document.getElementById('expenseSection').classList.remove('hidden');
+                    document.getElementById('summarySection').classList.remove('hidden');
+                    
+                    updatePayerSelect();
+                    updateParticipantsCheckbox();
+                    updateCurrentSummary();
+                }
+            } catch (error) {
+                alert('เกิดข้อผิดพลาด: ' + error.message);
+            }
+        }
+
+        function updatePayerSelect() {
+            const select = document.getElementById('payerSelect');
+            select.innerHTML = '<option value="">เลือกคนจ่าย...</option>' +
+                members.map(name => `<option value="${name}">${name}</option>`).join('');
+        }
+
+        function updateParticipantsCheckbox() {
+            const container = document.getElementById('participantsCheckbox');
+            container.innerHTML = members.map(name => `
+                <label class="checkbox-label">
+                    <input type="checkbox" value="${name}" checked>
+                    <span>${name}</span>
+                </label>
+            `).join('');
+        }
+
+        async function addExpense() {
+            const payer = document.getElementById('payerSelect').value;
+            const amount = parseFloat(document.getElementById('amountInput').value);
+            const description = document.getElementById('descriptionInput').value;
+            const participantCheckboxes = document.querySelectorAll('#participantsCheckbox input[type="checkbox"]:checked');
+            const participants = Array.from(participantCheckboxes).map(cb => cb.value);
+
+            if (!payer || !amount || amount <= 0 || participants.length === 0) {
+                alert('กรุณากรอกข้อมูลให้ครบถ้วน');
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_URL}/trip/expense`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ payer, amount, description, participants })
+                });
+
+                const data = await response.json();
+                
+                if (data.success) {
+                    document.getElementById('amountInput').value = '';
+                    document.getElementById('descriptionInput').value = '';
+                    updateCurrentSummary();
+                }
+            } catch (error) {
+                alert('เกิดข้อผิดพลาด: ' + error.message);
+            }
+        }
+
+        async function updateCurrentSummary() {
+            try {
+                const response = await fetch(`${API_URL}/trip/summary`);
+                const trip = await response.json();
+                currentTrip = trip;
+
+                let html = '';
+
+                // Total expenses
+                const totalExpenses = trip.expenses.reduce((sum, exp) => sum + exp.amount, 0);
+                html += `
+                    <div class="total-summary">
+                        <p>ค่าใช้จ่ายทั้งหมด</p>
+                        <h3>${totalExpenses.toFixed(2)} บาท</h3>
+                    </div>
+                `;
+
+                // Member balances
+                html += '<h3 style="margin-bottom: 15px;">💳 ยอดเงินของแต่ละคน</h3>';
+                trip.members.forEach(member => {
+                    const balanceClass = member.balance > 0 ? 'positive' : member.balance < 0 ? 'negative' : 'neutral';
+                    const balanceText = member.balance > 0 ? 
+                        `ได้รับคืน ${member.balance.toFixed(2)} บาท` :
+                        member.balance < 0 ?
+                        `ต้องจ่าย ${Math.abs(member.balance).toFixed(2)} บาท` :
+                        'พอดีไม่ติดไม่ค้าง';
+                    
+                    html += `
+                        <div class="member-balance ${balanceClass}">
+                            <div>
+                                <strong>${member.name}</strong><br>
+                                <small>จ่ายไป: ${member.totalPaid.toFixed(2)} บาท | ค่าใช้จ่าย: ${member.totalOwed.toFixed(2)} บาท</small>
+                            </div>
+                            <div class="balance-amount ${balanceClass}">${balanceText}</div>
+                        </div>
+                    `;
+                });
+
+                // Expenses list
+                if (trip.expenses.length > 0) {
+                    html += '<h3 style="margin-top: 25px; margin-bottom: 15px;">📝 รายการค่าใช้จ่าย</h3>';
+                    trip.expenses.forEach(expense => {
+                        html += `
+                            <div class="expense-item">
+                                <h4>${expense.description}</h4>
+                                <p><strong>${expense.payer}</strong> จ่าย <strong>${expense.amount.toFixed(2)} บาท</strong></p>
+                                <p>แบ่งให้: ${expense.participants.join(', ')} (คนละ ${expense.perPerson.toFixed(2)} บาท)</p>
+                                <p><small>${new Date(expense.date).toLocaleString('th-TH')}</small></p>
+                            </div>
+                        `;
+                    });
+                }
+
+                document.getElementById('currentSummary').innerHTML = html;
+            } catch (error) {
+                console.error('Error updating summary:', error);
+            }
+        }
+
+        async function endTrip() {
+            if (!confirm('ต้องการจบทริปและคำนวณเงินใช่หรือไม่?')) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_URL}/trip/end`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' }
+                });
+
+                const data = await response.json();
+                
+                if (data.success) {
+                    displayFinalSettlement(data.summary);
+                    document.getElementById('expenseSection').classList.add('hidden');
+                    document.getElementById('summarySection').classList.add('hidden');
+                    document.getElementById('settlementSection').classList.remove('hidden');
+                }
+            } catch (error) {
+                alert('เกิดข้อผิดพลาด: ' + error.message);
+            }
+        }
+
+        function displayFinalSettlement(summary) {
+            let html = '';
+
+            // Total summary
+            html += `
+                <div class="total-summary">
+                    <p>ค่าใช้จ่ายทั้งหมดในทริป</p>
+                    <h3>${summary.totalExpenses.toFixed(2)} บาท</h3>
+                    <p style="margin-top: 10px;">จำนวนรายการ: ${summary.expenses.length} รายการ</p>
+                </div>
+            `;
+
+            // Settlement instructions
+            if (summary.settlements.length > 0) {
+                html += '<h3 style="margin-bottom: 15px;">💸 วิธีการชำระเงิน</h3>';
+                html += '<div class="alert alert-success">ทำตามขั้นตอนด้านล่างเพื่อชำระเงินให้เสร็จสิ้น</div>';
+                
+                summary.settlements.forEach((settlement, index) => {
+                    html += `
+                        <div class="settlement-item">
+                            <div>
+                                <strong>${settlement.from}</strong>
+                            </div>
+                            <div class="arrow">→</div>
+                            <div>
+                                <strong>${settlement.to}</strong>
+                            </div>
+                            <div class="settlement-amount">
+                                ${settlement.amount.toFixed(2)} บาท
+                            </div>
+                        </div>
+                    `;
+                });
+            } else {
+                html += '<div class="alert alert-success">✅ ทุกคนจ่ายเงินพอดี ไม่มีใครติดใครค้าง!</div>';
+            }
+
+            // Detailed member summary
+            html += '<h3 style="margin-top: 25px; margin-bottom: 15px;">👥 สรุปรายบุคคล</h3>';
+            summary.members.forEach(member => {
+                const balanceClass = member.balance > 0 ? 'positive' : member.balance < 0 ? 'negative' : 'neutral';
+                html += `
+                    <div class="member-balance ${balanceClass}">
+                        <div>
+                            <strong>${member.name}</strong><br>
+                            <small>จ่ายไปทั้งหมด: ${member.totalPaid.toFixed(2)} บาท | ค่าใช้จ่ายรวม: ${member.totalOwed.toFixed(2)} บาท</small>
+                        </div>
+                        <div class="balance-amount ${balanceClass}">
+                            ${member.balance > 0 ? '+' : ''}${member.balance.toFixed(2)} บาท
+                        </div>
+                    </div>
+                `;
+            });
+
+            // All expenses detail
+            html += '<h3 style="margin-top: 25px; margin-bottom: 15px;">📋 รายละเอียดค่าใช้จ่ายทั้งหมด</h3>';
+            summary.expenses.forEach((expense, index) => {
+                html += `
+                    <div class="expense-item">
+                        <h4>${index + 1}. ${expense.description}</h4>
+                        <p><strong>${expense.payer}</strong> จ่าย <strong>${expense.amount.toFixed(2)} บาท</strong></p>
+                        <p>แบ่งให้: ${expense.participants.join(', ')} (คนละ ${expense.perPerson.toFixed(2)} บาท)</p>
+                        <p><small>${new Date(expense.date).toLocaleString('th-TH')}</small></p>
+                    </div>
+                `;
+            });
+
+            document.getElementById('finalSettlement').innerHTML = html;
+        }
+
+        async function resetTrip() {
+            if (!confirm('ต้องการเริ่มทริปใหม่ใช่หรือไม่? ข้อมูลเดิมจะหายทั้งหมด')) {
+                return;
+            }
+
+            try {
+                await fetch(`${API_URL}/trip/reset`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' }
+                });
+
+                members = [];
+                currentTrip = null;
+                
+                document.getElementById('memberInput').value = '';
+                document.getElementById('membersList').innerHTML = '';
+                document.getElementById('startSection').classList.remove('hidden');
+                document.getElementById('expenseSection').classList.add('hidden');
+                document.getElementById('summarySection').classList.add('hidden');
+                document.getElementById('settlementSection').classList.add('hidden');
+            } catch (error) {
+                alert('เกิดข้อผิดพลาด: ' + error.message);
+            }
+        }
+    </script>
+</body>
+</html>
